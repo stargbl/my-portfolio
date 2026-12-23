@@ -127,21 +127,24 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="space-y-6">
-    <div class="flex items-center justify-between gap-4">
-      <h2 class="text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-        Activities
-      </h2>
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex flex-1 items-end gap-6">
+        <div class="space-y-3">
+          <h2 class="text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+            Activities
+          </h2>
+        </div>
+        <div class="hidden h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent dark:from-white/10 lg:block"></div>
+      </div>
 
       <button
         type="button"
-        class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900/70 dark:text-white dark:hover:bg-slate-800"
+        class="self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900/70 dark:text-white dark:hover:bg-slate-800 sm:self-auto"
         @click="openSeeMore"
       >
         View all activities
       </button>
     </div>
-
-    <div class="border-t border-white/10 pb-6"></div>
 
     <div class="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-8">
       <div

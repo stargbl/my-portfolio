@@ -55,8 +55,9 @@ export type AchievementItem = {
 export const profile = {
   name: 'Bintang Wahyu Ariyono',
   initials: 'Portofolio Bintang',
+  role: 'Fullstack Developer & UI/UX Designer | Information Systems Graduate',
   summary:
-    'I am an Information Systems graduate with interests in data analysis, web development, and information systems management. During my studies, I gained experience through internships, organizations, and academic projects that helped me develop my technical, communication, teamwork, and problem-solving skills. I am accustomed to working with discipline, thoroughness, and responsibility, and am highly motivated to continue learning, developing, and making my best contributions in a professional environment.',
+    'Focused on bridging intuitive user experience design with scalable technical architecture, spanning from concept and interface prototyping to full end-to-end deployment. Combines an academic foundation in Information Systems with hands-on experience delivering functional, user-centric, and high-performance digital products. Specializes in crafting seamless user journeys, implementing precise front-end interfaces, and integrating efficient backend systems and databases. Leverages strong analytical problem-solving and structured project lifecycle management to execute workflows efficiently, maintain high quality standards, and deliver digital solutions that solve real-world problems.',
   email: 'abintangwahyu@gmail.com',
   location: 'Surabaya, Indonesia',
   cvLabel: 'Download CV',
@@ -85,6 +86,8 @@ export const skills: SkillItem[] = [
   { name: 'CSS', type: 'Web Technology', icon: 'https://cdn.simpleicons.org/css/1572B6' },
   { name: 'Vue.js', type: 'Framework / Library', icon: 'https://cdn.simpleicons.org/vuedotjs/4FC08D' },
   { name: 'React.js', type: 'Framework / Library', icon: 'https://cdn.simpleicons.org/react/61DAFB' },
+  { name: 'Next.js', type: 'Framework / Library', icon: 'https://cdn.simpleicons.org/nextdotjs/000000' },
+  { name: 'Laravel', type: 'Framework / Library', icon: 'https://cdn.simpleicons.org/laravel/FF2D20' },
   { name: 'Tailwind CSS', type: 'Framework / Library', icon: 'https://cdn.simpleicons.org/tailwindcss/06B6D4' },
   { name: 'Bootstrap', type: 'Framework / Library', icon: 'https://cdn.simpleicons.org/bootstrap/7952B3' },
   { name: 'MySQL', type: 'Database', icon: 'https://cdn.simpleicons.org/mysql/4479A1' },
@@ -102,22 +105,31 @@ export const skills: SkillItem[] = [
 
 export const experiences: ExperienceItem[] = [
   {
-    period: 'Jan 2025 - Feb 2025',
-    role: 'ICT Infrastructure & Security Division',
-    organization: 'Dinas Komunikasi dan Informatika Kabupaten Sidoarjo',
+    period: 'Aug 2026 - Present',
+    role: 'Full Stack Developer (Driver Management System)',
+    organization: 'PT Semen Indonesia Logistik',
     type: 'Internship',
     description:
-      'Learned the basics of penetration testing, including how to protect data and prevent threats, as well as website debugging to identify and fix errors. Also learned router configuration and management to support a stable and secure network.',
-    highlights: ['Basic penetration testing', 'Website debugging','Router configuration'],
+      'Responsible for developing, implementing, and maintaining applications aligned with business requirements. Actively involved in building new features, resolving bugs, and optimizing application performance, supported by thorough testing and technical documentation to ensure reliable code quality.',
+    highlights: ['Next.js', 'Flutter', 'Testing & Documentation'],
   },
   {
-    period: 'Feb 2025 - Mar 2025',
-    role: 'Teaching Assistant ',
-    organization: 'BLSDM Komdigi Surabaya',
+    period: 'May 2026 - Aug 2026',
+    role: 'User Interface Designer',
+    organization: 'Onweekend (Remote)',
     type: 'Internship',
     description:
-      'Assisted with training on digital entrepreneurship and e-government for students, community members, and small business owners, performed laboratory PC maintenance and software installation, and helped prepare training materials for elementary school students.',
-    highlights: ['Training support', 'PC maintenance', 'Training material preparation'],
+      'Designed an end-to-end responsive page website concept (Desktop & Mobile) for a creative design agency. Spearheaded visual exploration, conversion-driven layouts, and a scalable foundational design system.',
+    highlights: ['UI Prototyping', 'UI Design', 'Design System'],
+  },
+  {
+    period: 'Oct 2025',
+    role: 'Scholarship Data Collection ',
+    organization: 'BNI KCP Bangkalan',
+    type: 'Internship',
+    description:
+      'Assisted with the initial data collection and verification process for scholarship recipient documents, including checking data completeness and document suitability, and entered data into recap spreadsheets using Excel and Google Sheets while ensuring consistency and accuracy.',
+    highlights: ['Data collection & verification', 'Excel / Google Sheets input'],
   },
   {
     period: 'Mar 2025 - Jul 2025',
@@ -129,13 +141,22 @@ export const experiences: ExperienceItem[] = [
     highlights: ['Web application development', 'Web application testing'],
   },
   {
-    period: 'Oct 2025',
-    role: 'Scholarship Data Collection ',
-    organization: 'BNI KCP Bangkalan',
+    period: 'Feb 2025 - Mar 2025',
+    role: 'Teaching Assistant ',
+    organization: 'BLSDM Komdigi Surabaya',
     type: 'Internship',
     description:
-      'Assisted with the initial data collection and verification process for scholarship recipient documents, including checking data completeness and document suitability, and entered data into recap spreadsheets using Excel and Google Sheets while ensuring consistency and accuracy.',
-    highlights: ['Data collection & verification', 'Excel / Google Sheets input'],
+      'Assisted with training on digital entrepreneurship and e-government for students, community members, and small business owners, performed laboratory PC maintenance and software installation, and helped prepare training materials for elementary school students.',
+    highlights: ['Training support', 'PC maintenance', 'Training material preparation'],
+  },
+  {
+    period: 'Jan 2025 - Feb 2025',
+    role: 'ICT Infrastructure & Security Division',
+    organization: 'Dinas Komunikasi dan Informatika Kabupaten Sidoarjo',
+    type: 'Internship',
+    description:
+      'Learned the basics of penetration testing, including how to protect data and prevent threats, as well as website debugging to identify and fix errors. Also learned router configuration and management to support a stable and secure network.',
+    highlights: ['Basic penetration testing', 'Website debugging','Router configuration'],
   },
 ]
 
@@ -300,6 +321,16 @@ export const activities: ActivityItem[] = [
 ]
 
 export const projects: ProjectItem[] = [
+  {
+    title: 'CargoInd — Integrated Logistics',
+    category: 'PT Semen Indonesia Logistik · Internship (2026)',
+    description:
+      "Collaborated on SILOG's flagship integrated logistics suite (TMS, DMS, WMS), contributing as a Full-Stack Developer focused on the Driver Management System (DMS) and shared core modules. Built new features, multi-tenant access workflows, and performance optimizations supported by thorough testing and technical documentation.",
+    stack: ['Next.js', 'Flutter', 'Golang (Gin)', 'PostgreSQL', 'Valkey', 'Zitadel'],
+    status: 'Full-Stack',
+    image: '/cargoind.png',
+    badge: '2026',
+  },
   {
     title: 'UI/UX Competition Project',
     category: 'CRIUX UI/UX competition (2024)',
