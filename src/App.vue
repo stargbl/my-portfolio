@@ -476,14 +476,26 @@ const skillGroups = computed(() => {
           {{ profile.initials }}<span class="text-sky-600 dark:text-sky-400">.</span>
         </a>
 
-        <button
-          class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800 md:hidden"
-          type="button"
-          @click="isMenuOpen = !isMenuOpen"
-          aria-label="Toggle menu"
-        >
-          <span class="text-xl">☰</span>
-        </button>
+        <div class="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            @click="toggleLang"
+            class="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 text-xs font-bold tracking-wide text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800"
+            :aria-label="lang === 'en' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'"
+          >
+            <Languages class="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+            <span>{{ lang === 'en' ? 'EN' : 'ID' }}</span>
+          </button>
+
+          <button
+            class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800"
+            type="button"
+            @click="isMenuOpen = !isMenuOpen"
+            aria-label="Toggle menu"
+          >
+            <span class="text-xl">☰</span>
+          </button>
+        </div>
 
         <div class="hidden items-center gap-2 md:flex">
           <a
@@ -621,9 +633,9 @@ const skillGroups = computed(() => {
             </div>
           </div>
 
-          <div class="hidden md:flex items-center justify-center">
+          <div class="order-first flex items-center justify-center lg:order-last">
             <div
-              class="relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[380px]"
+              class="relative w-full max-w-[270px] sm:max-w-[330px] lg:max-w-[380px]"
               @mousemove="handlePhotoMove"
               @mouseleave="handlePhotoLeave"
             >
@@ -695,7 +707,7 @@ const skillGroups = computed(() => {
                   photoHovered ? 'opacity-100' : 'opacity-0',
                 ]"
                 :style="{ transitionDelay: photoHovered ? badge.delay : '0ms' }"
-                class="pointer-events-none absolute z-30 inline-flex items-center gap-2.5 rounded-full border border-slate-200/90 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-lg will-change-transform transition-opacity duration-200 ease-out dark:border-white/20 dark:bg-slate-900 dark:text-white"
+                class="pointer-events-none absolute z-30 hidden items-center gap-2.5 rounded-full border border-slate-200/90 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-lg will-change-transform transition-opacity duration-200 ease-out dark:border-white/20 dark:bg-slate-900 dark:text-white md:inline-flex"
               >
                 <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white p-1 shadow-2xs">
                   <img :src="badge.icon" :alt="badge.name" class="h-4.5 w-4.5 object-contain" />

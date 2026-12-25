@@ -457,6 +457,26 @@ const handleMouseMove = (e: MouseEvent) => {
   paddle.x = Math.max(8, Math.min(W - paddle.w - 8, mouseX - paddle.w / 2))
 }
 
+const handleTouchMove = (e: TouchEvent) => {
+  if (activeGame.value !== 'catch' || gameState.value !== 'playing' || !canvasRef.value) return
+  const touch = e.touches[0]
+  if (!touch) return
+  const rect = canvasRef.value.getBoundingClientRect()
+  const scaleX = W / rect.width
+  const touchX = (touch.clientX - rect.left) * scaleX
+  paddle.x = Math.max(8, Math.min(W - paddle.w - 8, touchX - paddle.w / 2))
+}
+
+const handleTouchStart = (e: TouchEvent) => {
+  if (gameState.value !== 'playing') return
+  if (activeGame.value === 'runner') {
+    e.preventDefault()
+    jump()
+  } else {
+    handleTouchMove(e)
+  }
+}
+
 const handleKeyDown = (e: KeyboardEvent) => {
   if (activeGame.value === 'catch') {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true
@@ -509,7 +529,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     id="mini-game"
-    class="hidden md:block scroll-mt-24 mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8"
+    class="scroll-mt-24 mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8"
   >
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex flex-1 items-end gap-6">
@@ -521,7 +541,7 @@ onBeforeUnmount(() => {
         <div class="hidden h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent dark:from-white/10 lg:block"></div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           @click="activeGame = 'runner'"
@@ -548,25 +568,25 @@ onBeforeUnmount(() => {
         </button>
         <span class="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-xs dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 lg:inline-flex">
           <Gamepad2 class="h-3.5 w-3.5 text-sky-500" />
-          {{ props.lang === 'id' ? 'Khusus PC / Laptop' : 'Desktop Only' }}
+          {{ props.lang === 'id' ? 'Semua Perangkat' : 'All Devices' }}
         </span>
       </div>
     </div>
 
-    <div class="mt-8 overflow-hidden rounded-[2rem] border border-slate-200 bg-[#F4F7FB] p-5 shadow-[0_20px_60px_-25px_rgba(15,23,42,0.16)] dark:border-white/10 dark:bg-slate-900/80 sm:p-6">
+    <div class="mt-8 overflow-hidden rounded-[2rem] border border-slate-200 bg-[#F4F7FB] p-4 shadow-[0_20px_60px_-25px_rgba(15,23,42,0.16)] dark:border-white/10 dark:bg-slate-900/80 sm:p-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 dark:border-white/10 dark:bg-slate-950 dark:text-white">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-white/10 dark:bg-slate-950 dark:text-white sm:px-3.5">
             {{ props.lang === 'id' ? 'Skor' : 'Score' }}: <span class="text-sky-600 dark:text-sky-400">{{ score }}</span>
           </div>
           <div
             v-if="activeGame === 'catch'"
-            class="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 dark:border-white/10 dark:bg-slate-950 dark:text-white"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-white/10 dark:bg-slate-950 dark:text-white sm:px-3.5"
           >
             {{ props.lang === 'id' ? 'Nyawa' : 'Lives' }}:
             <span class="ml-1 tracking-widest text-rose-500">{{ '♥'.repeat(Math.max(0, lives)) }}{{ '♡'.repeat(Math.max(0, 3 - lives)) }}</span>
           </div>
-          <div class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+          <div class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300 sm:px-3.5">
             <Trophy class="h-3.5 w-3.5" />
             {{ props.lang === 'id' ? 'Rekor' : 'Best' }}: {{ currentHigh }}
           </div>
@@ -574,10 +594,10 @@ onBeforeUnmount(() => {
 
         <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
           <template v-if="activeGame === 'runner'">
-            {{ props.lang === 'id' ? 'Tekan Spasi / ↑ / Klik untuk melompat' : 'Press Space / ↑ / Click to jump' }}
+            {{ props.lang === 'id' ? 'Tekan Spasi / ↑ / Ketuk layar untuk melompat' : 'Press Space / ↑ / Tap to jump' }}
           </template>
           <template v-else>
-            {{ props.lang === 'id' ? 'Gerakkan dengan Mouse atau tombol ← → / A D' : 'Move with Mouse or ← → / A D keys' }}
+            {{ props.lang === 'id' ? 'Geser layar, Mouse, atau tombol ← → / A D' : 'Drag, Mouse, or ← → / A D keys' }}
           </template>
         </p>
       </div>
@@ -589,7 +609,9 @@ onBeforeUnmount(() => {
           :height="H"
           @mousemove="handleMouseMove"
           @click="handleCanvasClick"
-          class="block h-auto w-full select-none"
+          @touchstart="handleTouchStart"
+          @touchmove.prevent="handleTouchMove"
+          class="block h-auto w-full touch-none select-none"
           :class="activeGame === 'runner' ? 'cursor-pointer' : 'cursor-crosshair'"
         ></canvas>
 
