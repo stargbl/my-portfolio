@@ -918,14 +918,25 @@ const skillGroups = computed(() => {
               :aria-label="activeProject.title"
               class="modal-card relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-2xl dark:border-white/10 dark:bg-slate-900 sm:p-7"
             >
-            <button
-              type="button"
-              aria-label="Close project detail"
-              @click="closeProjectModal"
-              class="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              <X class="h-5 w-5" />
-            </button>
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  {{ activeProject.status }}
+                </span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
+                  {{ activeProject.category }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Close project detail"
+                @click="closeProjectModal"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 shadow-xs transition hover:bg-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:h-10 sm:w-10"
+              >
+                <X class="h-5 w-5" />
+              </button>
+            </div>
 
             <div
               v-if="activeProject.image"
@@ -941,16 +952,7 @@ const skillGroups = computed(() => {
               />
             </div>
 
-            <div class="mt-6 space-y-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-                  {{ activeProject.status }}
-                </span>
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
-                  {{ activeProject.category }}
-                </span>
-              </div>
-
+            <div class="mt-5 space-y-3 sm:mt-6 sm:space-y-4">
               <h3 class="text-2xl font-black tracking-tight text-slate-950 dark:text-white sm:text-3xl">
                 {{ activeProject.title }}
               </h3>

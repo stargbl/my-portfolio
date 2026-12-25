@@ -22,8 +22,20 @@ const currentHigh = computed(() =>
   activeGame.value === 'catch' ? catchHigh.value : runnerHigh.value
 )
 
-const W = 820
-const H = 340
+const canvasW = ref(820)
+const canvasH = ref(340)
+
+const updateCanvasDimensions = () => {
+  if (window.innerWidth < 640) {
+    canvasW.value = 420
+    canvasH.value = 300
+  } else {
+    canvasW.value = 820
+    canvasH.value = 340
+  }
+  paddle.y = canvasH.value - 28
+  paddle.x = Math.max(8, Math.min(canvasW.value - paddle.w - 8, paddle.x))
+}
 
 type FallingItem = {
   x: number
@@ -69,12 +81,12 @@ let particles: Particle[] = []
 
 // Catch game state
 let items: FallingItem[] = []
-const paddle = { x: W / 2 - 58, w: 116, h: 14, y: H - 28 }
+const paddle = { x: 420 / 2 - 58, w: 108, h: 14, y: 300 - 28 }
 const keys = { left: false, right: false }
 
 // Runner game state
-const groundY = H - 52
-const player = { x: 96, y: groundY - 40, w: 34, h: 40, vy: 0, onGround: true }
+const getGroundY = () => canvasH.value - 52
+const player = { x: 56, y: 300 - 52 - 40, w: 34, h: 40, vy: 0, onGround: true }
 let obstacles: Obstacle[] = []
 let runnerSpeed = 5.4
 let runnerTickCount = 0
@@ -120,6 +132,8 @@ const endGame = () => {
 }
 
 const drawBackground = (ctx: CanvasRenderingContext2D, isDark: boolean) => {
+  const W = canvasW.value
+  const H = canvasH.value
   ctx.clearRect(0, 0, W, H)
   ctx.fillStyle = isDark ? '#070E1E' : '#F8FAFC'
   ctx.fillRect(0, 0, W, H)
@@ -204,6 +218,8 @@ const drawRunnerFrame = () => {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const isDark = document.documentElement.classList.contains('dark')
+  const W = canvasW.value
+  const groundY = getGroundY()
 
   drawBackground(ctx, isDark)
 
@@ -284,7 +300,7 @@ const spawnCatchItem = () => {
   const speedBase = 2.2 + Math.min(3.0, score.value / 120)
 
   items.push({
-    x: 34 + Math.random() * (W - 68),
+    x: 34 + Math.random() * (canvasW.value - 68),
     y: -24,
     vy: speedBase + Math.random() * 1.4,
     radius: isBug ? 18 : 20,
@@ -295,6 +311,7 @@ const spawnCatchItem = () => {
 }
 
 const spawnObstacle = () => {
+  const groundY = getGroundY()
   const variants = [
     { label: 'BUG', color: '#EF4444', w: 40, h: 38, air: false },
     { label: '404', color: '#F97316', w: 44, h: 46, air: false },
@@ -302,7 +319,7 @@ const spawnObstacle = () => {
   ]
   const pick = variants[Math.floor(Math.random() * variants.length)]!
   obstacles.push({
-    x: W + 20,
+    x: canvasW.value + 20,
     w: pick.w,
     h: pick.h,
     y: pick.air ? groundY - pick.h - 42 : groundY - pick.h,
@@ -312,6 +329,8 @@ const spawnObstacle = () => {
 }
 
 const tickCatch = () => {
+  const W = canvasW.value
+  const H = canvasH.value
   frameCount++
   if (keys.left) paddle.x -= 8
   if (keys.right) paddle.x += 8
@@ -355,8 +374,9 @@ const tickCatch = () => {
 }
 
 const tickRunner = () => {
+  const groundY = getGroundY()
   runnerTickCount++
-  runnerSpeed = 5.4 + Math.min(5.2, score.value / 95)
+  runnerSpeed = (canvasW.value < 500 ? 4.4 : 5.4) + Math.min(4.8, score.value / 95)
 
   // Gravity & jump physics
   player.vy += 0.68
@@ -416,6 +436,8 @@ const tick = () => {
 
 const startGame = () => {
   stopLoop()
+  updateCanvasDimensions()
+  const groundY = getGroundY()
   score.value = 0
   lives.value = 3
   isNewHigh.value = false
@@ -425,8 +447,9 @@ const startGame = () => {
   spawnTimer = 30
   frameCount = 0
   runnerTickCount = 0
-  runnerSpeed = 5.4
-  paddle.x = W / 2 - paddle.w / 2
+  runnerSpeed = canvasW.value < 500 ? 4.4 : 5.4
+  paddle.x = canvasW.value / 2 - paddle.w / 2
+  player.x = canvasW.value < 500 ? 48 : 96
   player.y = groundY - player.h
   player.vy = 0
   player.onGround = true
@@ -439,7 +462,7 @@ const jump = () => {
   if (player.onGround) {
     player.vy = -13.2
     player.onGround = false
-    burst(player.x + player.w / 2, groundY, '#10B981', 6)
+    burst(player.x + player.w / 2, getGroundY(), '#10B981', 6)
   }
 }
 
@@ -452,9 +475,9 @@ const handleCanvasClick = () => {
 const handleMouseMove = (e: MouseEvent) => {
   if (activeGame.value !== 'catch' || gameState.value !== 'playing' || !canvasRef.value) return
   const rect = canvasRef.value.getBoundingClientRect()
-  const scaleX = W / rect.width
+  const scaleX = canvasW.value / rect.width
   const mouseX = (e.clientX - rect.left) * scaleX
-  paddle.x = Math.max(8, Math.min(W - paddle.w - 8, mouseX - paddle.w / 2))
+  paddle.x = Math.max(8, Math.min(canvasW.value - paddle.w - 8, mouseX - paddle.w / 2))
 }
 
 const handleTouchMove = (e: TouchEvent) => {
@@ -462,9 +485,9 @@ const handleTouchMove = (e: TouchEvent) => {
   const touch = e.touches[0]
   if (!touch) return
   const rect = canvasRef.value.getBoundingClientRect()
-  const scaleX = W / rect.width
+  const scaleX = canvasW.value / rect.width
   const touchX = (touch.clientX - rect.left) * scaleX
-  paddle.x = Math.max(8, Math.min(W - paddle.w - 8, touchX - paddle.w / 2))
+  paddle.x = Math.max(8, Math.min(canvasW.value - paddle.w - 8, touchX - paddle.w / 2))
 }
 
 const handleTouchStart = (e: TouchEvent) => {
@@ -503,7 +526,7 @@ watch(activeGame, () => {
   items = []
   obstacles = []
   particles = []
-  player.y = groundY - player.h
+  player.y = getGroundY() - player.h
   player.vy = 0
   player.onGround = true
   if (activeGame.value === 'catch') {
@@ -513,9 +536,26 @@ watch(activeGame, () => {
   }
 })
 
+const handleResize = () => {
+  if (gameState.value !== 'playing') {
+    updateCanvasDimensions()
+    player.x = canvasW.value < 500 ? 48 : 96
+    player.y = getGroundY() - player.h
+    if (activeGame.value === 'catch') {
+      drawCatchFrame()
+    } else {
+      drawRunnerFrame()
+    }
+  }
+}
+
 onMounted(() => {
+  updateCanvasDimensions()
+  player.x = canvasW.value < 500 ? 48 : 96
+  player.y = getGroundY() - player.h
   window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('keyup', handleKeyUp)
+  window.addEventListener('resize', handleResize)
   drawRunnerFrame()
 })
 
@@ -523,6 +563,7 @@ onBeforeUnmount(() => {
   stopLoop()
   window.removeEventListener('keydown', handleKeyDown)
   window.removeEventListener('keyup', handleKeyUp)
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
@@ -605,8 +646,8 @@ onBeforeUnmount(() => {
       <div class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10">
         <canvas
           ref="canvasRef"
-          :width="W"
-          :height="H"
+          :width="canvasW"
+          :height="canvasH"
           @mousemove="handleMouseMove"
           @click="handleCanvasClick"
           @touchstart="handleTouchStart"
@@ -618,12 +659,12 @@ onBeforeUnmount(() => {
         <!-- Idle Overlay -->
         <div
           v-if="gameState === 'idle'"
-          class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/65 p-6 text-center backdrop-blur-[2px]"
+          class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/65 p-4 text-center backdrop-blur-[2px] sm:p-6"
         >
-          <span class="rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-300">
+          <span class="rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-0.5 text-[11px] font-semibold text-sky-300 sm:py-1 sm:text-xs">
             {{ activeGame === 'runner' ? 'Dev Runner' : 'Catch the Tech Stack' }}
           </span>
-          <h3 class="mt-3 text-2xl font-black text-white">
+          <h3 class="mt-2 text-lg font-black leading-snug text-white sm:mt-3 sm:text-2xl">
             <template v-if="activeGame === 'runner'">
               {{ props.lang === 'id' ? 'Lompati Bug & Error 404!' : 'Jump Over Bugs & Error 404!' }}
             </template>
@@ -631,26 +672,26 @@ onBeforeUnmount(() => {
               {{ props.lang === 'id' ? 'Tangkap Tech Stack & Hindari Bug!' : 'Catch the Tech Stack & Dodge Bugs!' }}
             </template>
           </h3>
-          <p class="mt-2 max-w-md text-sm text-slate-300">
+          <p class="mt-1.5 max-w-md text-xs text-slate-300 sm:mt-2 sm:text-sm">
             <template v-if="activeGame === 'runner'">
               {{
                 props.lang === 'id'
-                  ? 'Tekan Spasi, tombol panah atas (↑), atau klik layar untuk melompati rintangan.'
-                  : 'Press Space, Up Arrow (↑), or click the canvas to jump over incoming obstacles.'
+                  ? 'Tekan Spasi, ↑, atau ketuk layar untuk melompati rintangan.'
+                  : 'Press Space, ↑, or tap the screen to jump over obstacles.'
               }}
             </template>
             <template v-else>
               {{
                 props.lang === 'id'
-                  ? 'Tangkap logo teknologi untuk meraih poin (+10) dan hindari lingkaran merah BUG.'
-                  : 'Catch falling tech badges to score (+10) and avoid the red BUG orbs.'
+                  ? 'Tangkap logo teknologi (+10) dan hindari lingkaran merah BUG.'
+                  : 'Catch tech badges (+10) and avoid the red BUG orbs.'
               }}
             </template>
           </p>
           <button
             type="button"
             @click="startGame"
-            class="mt-5 inline-flex items-center gap-2 rounded-full bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/30 transition hover:-translate-y-0.5 hover:bg-sky-400"
+            class="mt-3.5 inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2 text-xs font-bold text-white shadow-lg shadow-sky-500/30 transition hover:-translate-y-0.5 hover:bg-sky-400 sm:mt-5 sm:px-6 sm:py-2.5 sm:text-sm"
           >
             <Play class="h-4 w-4 fill-current" />
             {{ props.lang === 'id' ? 'Mulai Main' : 'Start Game' }}
@@ -660,24 +701,24 @@ onBeforeUnmount(() => {
         <!-- Game Over Overlay -->
         <div
           v-if="gameState === 'gameover'"
-          class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 p-6 text-center backdrop-blur-[2px]"
+          class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 p-4 text-center backdrop-blur-[2px] sm:p-6"
         >
           <span
             v-if="isNewHigh"
-            class="mb-2 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-300"
+            class="mb-1.5 rounded-full bg-amber-400/20 px-3 py-0.5 text-[11px] font-bold text-amber-300 sm:mb-2 sm:text-xs"
           >
             {{ props.lang === 'id' ? 'Rekor Baru!' : 'New High Score!' }}
           </span>
-          <h3 class="text-2xl font-black text-white">
+          <h3 class="text-xl font-black text-white sm:text-2xl">
             {{ props.lang === 'id' ? 'Permainan Selesai!' : 'Game Over!' }}
           </h3>
-          <p class="mt-1 text-base font-semibold text-sky-300">
+          <p class="mt-1 text-sm font-semibold text-sky-300 sm:text-base">
             {{ props.lang === 'id' ? `Skor Akhir: ${score}` : `Final Score: ${score}` }}
           </p>
           <button
             type="button"
             @click="startGame"
-            class="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-100"
+            class="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-100 sm:mt-5 sm:px-6 sm:py-2.5 sm:text-sm"
           >
             <RotateCcw class="h-4 w-4" />
             {{ props.lang === 'id' ? 'Main Lagi' : 'Play Again' }}
