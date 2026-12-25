@@ -54,7 +54,7 @@ export type AchievementItem = {
 
 export const profile = {
   name: 'Bintang Wahyu Ariyono',
-  initials: 'Portofolio Bintang',
+  initials: 'Portfolio Bintang',
   role: 'Fullstack Developer & UI/UX Designer | Information Systems Graduate',
   summary:
     'Focused on bridging intuitive user experience design with scalable technical architecture, spanning from concept and interface prototyping to full end-to-end deployment. Combines an academic foundation in Information Systems with hands-on experience delivering functional, user-centric, and high-performance digital products. Specializes in crafting seamless user journeys, implementing precise front-end interfaces, and integrating efficient backend systems and databases. Leverages strong analytical problem-solving and structured project lifecycle management to execute workflows efficiently, maintain high quality standards, and deliver digital solutions that solve real-world problems.',
