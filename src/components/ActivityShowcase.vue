@@ -4,6 +4,11 @@ import type { ActivityItem } from '../data/portfolio'
 
 const props = defineProps<{
   items: ActivityItem[]
+  heading?: string
+  viewAllText?: string
+  allTitleText?: string
+  hintText?: string
+  closeText?: string
 }>()
 
 const activeIndex = ref(0)
@@ -131,7 +136,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-1 items-end gap-6">
         <div class="space-y-3">
           <h2 class="text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-            Activities
+            {{ props.heading || 'Activities' }}
           </h2>
         </div>
         <div class="hidden h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent dark:from-white/10 lg:block"></div>
@@ -142,7 +147,7 @@ onBeforeUnmount(() => {
         class="self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900/70 dark:text-white dark:hover:bg-slate-800 sm:self-auto"
         @click="openSeeMore"
       >
-        View all activities
+        {{ props.viewAllText || 'View all activities' }}
       </button>
     </div>
 
@@ -274,10 +279,10 @@ onBeforeUnmount(() => {
         <div class="mb-6 flex items-center justify-between gap-4">
           <div>
             <h3 class="text-2xl font-black text-slate-950 dark:text-white">
-              All activities
+              {{ props.allTitleText || 'All activities' }}
             </h3>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Select the activity you want to view immediately.
+              {{ props.hintText || 'Select the activity you want to view immediately.' }}
             </p>
           </div>
 
@@ -286,7 +291,7 @@ onBeforeUnmount(() => {
             class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
             @click="closeSeeMore"
           >
-            Close
+            {{ props.closeText || 'Close' }}
           </button>
         </div>
 

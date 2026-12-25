@@ -1,5 +1,7 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+
+const props = defineProps<{
   period: string
   role: string
   organization: string
@@ -7,6 +9,14 @@ defineProps<{
   description: string
   highlights: string[]
 }>()
+
+const isCurrent = computed(
+  () => props.period.includes('Present') || props.period.includes('Sekarang')
+)
+
+const currentLabel = computed(() =>
+  props.period.includes('Sekarang') ? 'Sedang Berjalan' : 'Ongoing'
+)
 </script>
 
 <template>
@@ -14,11 +24,24 @@ defineProps<{
     class="rounded-[1.8rem] border border-slate-200 bg-[#F4F7FB] p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-slate-900/80 sm:rounded-[2rem] sm:p-6"
   >
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <span
-        class="inline-flex w-fit rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300"
-      >
-        {{ type }}
-      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="inline-flex w-fit rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300"
+        >
+          {{ type }}
+        </span>
+
+        <span
+          v-if="isCurrent"
+          class="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300"
+        >
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+          </span>
+          {{ currentLabel }}
+        </span>
+      </div>
 
       <span class="text-sm font-medium text-slate-500 dark:text-slate-400">
         {{ period }}

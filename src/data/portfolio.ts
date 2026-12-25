@@ -163,6 +163,19 @@ export const experiences: ExperienceItem[] = [
 
 export const activities: ActivityItem[] = [
 {
+  title: 'Full Stack Developer Internship - PT Semen Indonesia Logistik',
+  date: 'PT Semen Indonesia Logistik, Gresik · 2026',
+  type: 'Internship',
+  role: 'Full Stack Developer (DMS & HRIS)',
+  location: 'Gresik, East Java',
+  shortDescription:
+    'Contributing as a Full Stack Developer in building internal logistics and HRIS web applications at PT Semen Indonesia Logistik.',
+  description:
+    'Actively contributing as a Full Stack Developer intern at PT Semen Indonesia Logistik (SILOG), involved in developing and testing web applications such as CargoInd (Driver Management System) and SISIL (HRIS & Payroll), implementing new features, fixing bugs, and improving user experience.',
+  image: '/activities/silog.jpg',
+  highlights: ['Next.js', 'Laravel', 'React', 'Quality Assurance'],
+},
+{
   title: 'Speaker - MBKM Research Socialization',
   date: 'Tanjung Bumi Village, 2025',
   type: 'Socialization',
@@ -321,6 +334,16 @@ export const activities: ActivityItem[] = [
 ]
 
 export const projects: ProjectItem[] = [
+  {
+    title: 'SISIL — HRIS & Payroll System',
+    category: 'PT Semen Indonesia Logistik · Human Capital (2026)',
+    description:
+      'A company web system that helps the Human Capital team manage employee records, work contracts, and monthly salaries in one place from automatic tax and BPJS calculations to digital payslips. I helped build the salary checking, approval, and employee payslip features, tested the system with real data to prevent errors, and made search filters and layouts easier to use.',
+    stack: ['Laravel', 'React', 'TypeScript', 'PostgreSQL', 'QA Testing'],
+    status: 'Full-Stack',
+    image: '/sisil.png',
+    badge: '2026',
+  },
   {
     title: 'CargoInd — Integrated Logistics',
     category: 'PT Semen Indonesia Logistik · Internship (2026)',

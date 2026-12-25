@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Direct
 import ExperienceCard from './components/ExperienceCard.vue'
 import ProjectCard from './components/ProjectCard.vue'
 import ActivityShowcase from './components/ActivityShowcase.vue'
+import MiniGameSection from './components/MiniGameSection.vue'
 import {
   achievements,
   activities,
@@ -13,7 +14,15 @@ import {
   skills,
   type ProjectItem,
 } from './data/portfolio'
-import { Instagram, Github, Linkedin, ChevronLeft, ChevronRight, ArrowUp, X } from 'lucide-vue-next'
+import {
+  achievementTranslationsId,
+  activityTranslationsId,
+  experienceTranslationsId,
+  projectTranslationsId,
+  uiText,
+  type Lang,
+} from './data/translations'
+import { Instagram, Github, Linkedin, ChevronLeft, ChevronRight, ArrowUp, Languages, X } from 'lucide-vue-next'
 
 const vReveal: Directive<HTMLElement> = {
   mounted(el) {
@@ -197,6 +206,59 @@ onMounted(() => {
   handleScroll()
 })
 
+const getInitialLang = (): Lang => {
+  const saved = localStorage.getItem('lang')
+  return saved === 'id' || saved === 'en' ? saved : 'en'
+}
+
+const lang = ref<Lang>(getInitialLang())
+
+const toggleLang = () => {
+  lang.value = lang.value === 'en' ? 'id' : 'en'
+  localStorage.setItem('lang', lang.value)
+}
+
+const t = computed(() => uiText[lang.value])
+
+const localizedNavLinks = computed(() =>
+  navLinks.map((item) => ({
+    ...item,
+    label: t.value.nav[item.href] || item.label,
+  }))
+)
+
+const localizedExperiences = computed(() => {
+  if (lang.value === 'en') return experiences
+  return experiences.map((item, idx) => ({
+    ...item,
+    ...(experienceTranslationsId[idx] ?? {}),
+  }))
+})
+
+const localizedActivities = computed(() => {
+  if (lang.value === 'en') return activities
+  return activities.map((item, idx) => ({
+    ...item,
+    ...(activityTranslationsId[idx] ?? {}),
+  }))
+})
+
+const localizedProjects = computed(() => {
+  if (lang.value === 'en') return projects
+  return projects.map((item, idx) => ({
+    ...item,
+    ...(projectTranslationsId[idx] ?? {}),
+  }))
+})
+
+const localizedAchievements = computed(() => {
+  if (lang.value === 'en') return achievements
+  return achievements.map((item, idx) => ({
+    ...item,
+    ...(achievementTranslationsId[idx] ?? {}),
+  }))
+})
+
 const isMenuOpen = ref(false)
 
 const getInitialTheme = () => {
@@ -278,13 +340,13 @@ const experienceItemsPerPage = 3
 const currentExperiencePage = ref(0)
 
 const totalExperiencePages = computed(() => {
-  return Math.ceil(experiences.length / experienceItemsPerPage)
+  return Math.ceil(localizedExperiences.value.length / experienceItemsPerPage)
 })
 
 const paginatedExperiences = computed(() => {
   const start = currentExperiencePage.value * experienceItemsPerPage
   const end = start + experienceItemsPerPage
-  return experiences.slice(start, end)
+  return localizedExperiences.value.slice(start, end)
 })
 
 const goToExperiencePage = (page: number) => {
@@ -323,9 +385,11 @@ const getProjectGroup = (status: string): Exclude<ProjectCategory, 'All'> => {
 
 const filteredProjects = computed(() => {
   if (selectedProjectCategory.value === 'All') {
-    return projects
+    return localizedProjects.value
   }
-  return projects.filter((item) => getProjectGroup(item.status) === selectedProjectCategory.value)
+  return localizedProjects.value.filter(
+    (item) => getProjectGroup(item.status) === selectedProjectCategory.value
+  )
 })
 
 const totalProjectSlides = computed(() => {
@@ -423,7 +487,7 @@ const skillGroups = computed(() => {
 
         <div class="hidden items-center gap-2 md:flex">
           <a
-            v-for="item in navLinks"
+            v-for="item in localizedNavLinks"
             :key="item.href"
             :href="item.href"
             class="rounded-full px-4 py-2 text-sm transition"
@@ -439,8 +503,18 @@ const skillGroups = computed(() => {
 
           <button
             type="button"
+            @click="toggleLang"
+            class="ml-2 inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold tracking-wide text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            :aria-label="lang === 'en' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'"
+          >
+            <Languages class="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+            <span>{{ lang === 'en' ? 'EN' : 'ID' }}</span>
+          </button>
+
+          <button
+            type="button"
             @click="toggleTheme"
-            class="ml-2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
             :aria-label="isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
           >
             <span v-if="isDark">☀️</span>
@@ -455,7 +529,7 @@ const skillGroups = computed(() => {
       >
         <div class="mx-auto flex max-w-7xl flex-col px-6 py-4">
           <a
-            v-for="item in navLinks"
+            v-for="item in localizedNavLinks"
             :key="item.label"
             :href="item.href"
             class="rounded-2xl px-4 py-3 text-sm transition"
@@ -474,16 +548,25 @@ const skillGroups = computed(() => {
             download="CV-Bintang-Wahyu.pdf"
             class="mt-2 rounded-full bg-sky-600 px-6 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:-translate-y-0.5 hover:bg-sky-700"
           >
-            {{ profile.cvLabel }}
+            {{ t.downloadCv }}
           </a>
+
+          <button
+            type="button"
+            @click="toggleLang"
+            class="mt-2 inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+          >
+            <Languages class="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <span>{{ lang === 'en' ? 'Bahasa: English (EN)' : 'Bahasa: Indonesia (ID)' }}</span>
+          </button>
 
           <button
             type="button"
             @click="toggleTheme"
             class="mt-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
           >
-            <span v-if="isDark">☀️ Mode Terang</span>
-            <span v-else>🌙 Mode Gelap</span>
+            <span v-if="isDark">☀️ {{ t.themeLight }}</span>
+            <span v-else>🌙 {{ t.themeDark }}</span>
           </button>
         </div>
       </div>
@@ -499,15 +582,15 @@ const skillGroups = computed(() => {
           <div class="space-y-8">
             <div class="space-y-4">
               <h1 class="max-w-3xl text-4xl font-black tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-4xl">
-                Hi, I am {{ profile.name }}
+                {{ t.heroGreeting }} {{ profile.name }}
               </h1>
 
               <p class="text-sm font-semibold tracking-wide text-sky-600 dark:text-sky-400 sm:text-base">
-                {{ profile.role }}
+                {{ t.role }}
               </p>
 
               <p class="max-w-3xl text-base leading-8 text-slate-600 dark:text-slate-400">
-                {{ profile.summary }}
+                {{ t.summary }}
               </p>
             </div>
 
@@ -517,7 +600,7 @@ const skillGroups = computed(() => {
                 download="CV-Bintang-Wahyu.pdf"
                 class="rounded-full bg-sky-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:-translate-y-0.5 hover:bg-sky-700"
               >
-                {{ profile.cvLabel }}
+                {{ t.downloadCv }}
               </a>
 
               <a
@@ -525,7 +608,7 @@ const skillGroups = computed(() => {
                 class="rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                 @click.prevent="scrollToSection('#projects')"
               >
-                View Projects
+                {{ t.viewProjects }}
               </a>
 
               <a
@@ -533,7 +616,7 @@ const skillGroups = computed(() => {
                 class="rounded-full border border-slate-300 bg-white/80 px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-700 dark:border-white/10 dark:bg-slate-900/80 dark:text-white dark:hover:border-sky-400 dark:hover:text-sky-300"
                 @click.prevent="scrollToSection('#contact')"
               >
-                Contact Me
+                {{ t.contactMe }}
               </a>
             </div>
           </div>
@@ -585,7 +668,7 @@ const skillGroups = computed(() => {
                         <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
                       </span>
-                      Open to Work
+                      {{ t.openToWork }}
                     </div>
 
                     <div
@@ -632,7 +715,7 @@ const skillGroups = computed(() => {
         <div class="flex items-end gap-6">
           <div class="space-y-3">
             <h2 class="text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-              Experience
+              {{ t.sections.experience }}
             </h2>
           </div>
           <div class="hidden h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent dark:from-white/10 lg:block"></div>
@@ -699,7 +782,14 @@ const skillGroups = computed(() => {
         class="scroll-mt-24 pb-16 pt-8 sm:pb-20 sm:pt-10"
       >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ActivityShowcase :items="activities" />
+          <ActivityShowcase
+            :items="localizedActivities"
+            :heading="t.sections.activities"
+            :view-all-text="t.activities.viewAll"
+            :all-title-text="t.activities.allTitle"
+            :hint-text="t.activities.clickHint"
+            :close-text="t.activities.close"
+          />
         </div>
       </section>
 
@@ -712,7 +802,7 @@ const skillGroups = computed(() => {
           <div class="flex flex-1 items-end gap-6">
             <div class="space-y-3">
               <h2 class="text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-                Projects
+                {{ t.sections.projects }}
               </h2>
             </div>
             <div class="hidden h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent dark:from-white/10 lg:block"></div>
@@ -737,7 +827,7 @@ const skillGroups = computed(() => {
                   : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
               "
             >
-              {{ cat }}
+              {{ cat === 'All' ? t.projects.filterAll : cat }}
             </button>
           </div>
         </div>
@@ -880,7 +970,7 @@ const skillGroups = computed(() => {
         <div class="flex items-end gap-6">
           <div class="space-y-3">
             <h2 class="text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-              Achievements
+              {{ t.sections.achievements }}
             </h2>
           </div>
           <div class="hidden h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent dark:from-white/10 lg:block"></div>
@@ -888,7 +978,7 @@ const skillGroups = computed(() => {
 
         <div class="mt-10 grid gap-6 lg:grid-cols-3">
           <article
-            v-for="item in achievements"
+            v-for="item in localizedAchievements"
             :key="item.title"
             class="rounded-[2rem] border border-slate-200 bg-[#F4F7FB] p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-slate-900/80"
           >
@@ -914,7 +1004,7 @@ const skillGroups = computed(() => {
         <div class="rounded-[2.2rem] border border-slate-200 bg-[#F4F7FB] px-5 py-8 shadow-[0_20px_60px_-25px_rgba(15,23,42,0.16)] backdrop-blur dark:border-white/10 dark:bg-slate-900/75 sm:px-8 sm:py-10">
           <div class="text-center">
             <h2 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-              Skills & Tools
+              {{ t.sections.skills }}
             </h2>
           </div>
 
@@ -925,7 +1015,7 @@ const skillGroups = computed(() => {
               class="rounded-2xl border border-slate-200/90 bg-white/80 p-5 shadow-sm dark:border-white/10 dark:bg-slate-950/50"
             >
               <h3 class="text-sm font-bold tracking-wide text-slate-900 dark:text-white">
-                {{ group.title }}
+                {{ t.skillGroups[group.title] || group.title }}
               </h3>
 
               <div class="mt-4 flex flex-wrap gap-2">
@@ -945,6 +1035,8 @@ const skillGroups = computed(() => {
         </div>
       </section>
 
+      <MiniGameSection v-reveal :lang="lang" />
+
       <section
         id="contact"
         v-reveal
@@ -955,10 +1047,10 @@ const skillGroups = computed(() => {
             <div class="space-y-6 self-start">
               <div class="space-y-3">
                 <h2 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                  Contact
+                  {{ t.sections.contact }}
                 </h2>
                 <p class="max-w-2xl text-base leading-8 text-slate-600 dark:text-slate-300">
-                  Please contact me via email or visit my professional profiles on Instagram, GitHub, and LinkedIn.
+                  {{ t.contact.subtitle }}
                 </p>
               </div>
 
@@ -998,14 +1090,14 @@ const skillGroups = computed(() => {
             <div class="rounded-[2rem] border border-slate-200 bg-slate-50/90 p-6 dark:border-white/10 dark:bg-white/5">
               <div class="space-y-5">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
-                  <p class="text-sm text-slate-500 dark:text-slate-400">Email</p>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">{{ t.contact.email }}</p>
                   <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
                     {{ profile.email }}
                   </p>
                 </div>
 
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
-                  <p class="text-sm text-slate-500 dark:text-slate-400">Domicile</p>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">{{ t.contact.domicile }}</p>
                   <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
                     {{ profile.location }}
                   </p>
